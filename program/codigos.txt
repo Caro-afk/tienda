@@ -1,0 +1,224 @@
+import './App.css'
+
+interface PersonProps {
+  person: {
+    nombre: string
+    edad: number
+    mayorDeEdad: boolean
+    hobbies: string[]
+    EsEstudiante: boolean  
+  }
+}
+
+function TarjetaPersona({ person}: PersonProps ){
+  return (
+    <div style={{
+      border: '2px solid #333',
+      padding: '20px',
+      borderRadius: '10px',
+      maxWidth: '400px',
+      margin: '20px auto',
+      fontFamily: 'arial'
+      }} key={person.nombre}>
+        <h1>{person.nombre} </h1>
+        <p><strong>Edad: </strong> {person.edad}</p>
+        <p><strong>Estudiante: </strong> {person.EsEstudiante? 'si':'no'}</p>
+        <p><strong>Mayor de Edad: </strong>{person.mayorDeEdad? 'si' : 'no'}</p>
+        <p><strong>Hobbies: </strong> {person.hobbies.join(', ')} </p>         
+    </div>
+  )
+}
+
+function App() {
+
+  const personas = [
+    {nombre:'Kevin',edad:17,mayorDeEdad:false,hobbies:['Programar','Dormir','Ver pelis'],EsEstudiante:true}
+  ]
+
+  return (
+    <>
+      {personas.map(person => (<TarjetaPersona key={person.nombre} person = {person} />
+    ))}
+    </>
+  )
+}
+
+export default App
+
+
+
+-----------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+fetch:
+.then:
+.ok
+throw new
+.json()
+await/async: hace lo mismo que .then pero mas legible
+try/.catch :atrapa errores si algo sale mal
+fetch(,{
+method: post or get,
+haeders: informaciones extra para el servidor,
+body: los datos que enviamos(convertidos a string >> JSON.stringify({})
+
+
+
+CARGAR UNA TAREA =>(primero usamos el useEffect para que se ejecute una vez al ensamblarse la funcion, dentro de uE,
+creamos la funcion de cargar la tarea, ahí debemos buscar los archivos, pero pueden ocurrir errores, asi q debemos intentar 
+buscar el archivo, aqui estariamos usando await fetch, me imagino pq fetch es asincrono, si hay error en fetch debemos avisar usando throw new,
+ese texto crudo debemos convertirlo a un objeto JS, usamos json() y entones como ya tenemos y si lo guardamos en una variable debemos usar await
+tmb pq es asincrono,si guardamos esto como un estado, debemos actualizarlo con la nueva tarea que ya cargamos.
+si se catchea un error, el estado de error lo actualizamos con err.mesagge, finalmente con finally actualisamos el estado de loading
+)
+
+useEffect(() => {
+
+    const cargarTarea = async () => {
+      try{
+      const res = await fetch('https://jsonplaceholder.typicode.com/todos?userId=1')
+      if(!res.ok) throw new Error("Error al cargar")
+      const datos = await res.json()
+      setTareas(datos)
+      }
+      catch (err) {
+        setError(err.message)
+      }
+      finally {
+        setloading(false)
+      }
+    }
+
+    cargarTarea()
+
+  },[])
+
+
+
+----------------------------------------------------------------------------------------------------------------------
+
+
+
+
+AGREGAR NUEVA TAREA => (debo tener una variable asociada a la nueva tarea que se actualice, ahi esta nueva tarea, asociada al input,
+debo actualizar la lista de tareas con setTareas,esto lo guradamos en una variable de forma asincrona con async, entonces usamos preventDefault para que no se re-randerise, y verificamos que no sea una tarea vacia,
+asi que intentamos con fetch : post pedir informacion del server, esto es asincrono asi que usamos await si lo guarmaos en una vaiable,
+despues que guardamos la informacion en una variable, verificamos que todo ok, si no con throw new avisamos del error
+la variable con la consulta viene como un string, asi que con otra variable await debemos transformarla en un objeto JS
+usando json(), teniendo ya el objeto debemos actualizar el estado de la lista de tareas con set..., debemos recordar siempre limpiar el input,
+si se cactchea un error lo mostramos con e.message y setError, el estado, si loading es true mostramos cargando, si hay error, imprimimos error 
+
+
+
+
+
+
+
+MINI APP >>> 
+import './App.css'
+import { useState, useEffect} from 'react'
+
+function App() {
+  const [tareas,setTareas] = useState([])
+  const [loading,setloading] = useState(true)
+  const [error,setError] = useState(null)
+  const [nuevaTarea,setNuevaTarea] = useState('')
+
+  useEffect(() => {
+
+    const cargarTarea = async () => {
+      try{
+      const res = await fetch('https://jsonplaceholder.typicode.com/todos?userId=1')
+      if(!res.ok) throw new Error("Error al cargar")
+      const datos = await res.json()
+      setTareas(datos)
+      }
+      catch (err) {
+        setError(err.message)
+      }
+      finally {
+        setloading(false)
+      }
+    }
+
+    cargarTarea()
+
+  },[])
+
+  const agregarTarea = async (e) => {
+    e.preventDefault()
+    if(nuevaTarea.trim() === '') return
+
+    try {
+      const res = await fetch('https://jsonplaceholder.typicode.com/todos', {
+        method : 'POST',
+        headers: {'Content-Type' : 'application/json'},
+        body: JSON.stringify({
+          title: nuevaTarea,
+          userId: 1,
+          completed: false
+        })
+    })
+
+    if(!res.ok) throw new Error('Hubo un error al agregar la tarea')
+
+    const tareaCreada = await res.json()
+
+    setTareas([...tareas,tareaCreada])
+    setNuevaTarea('')
+    }
+    catch (err) {
+      setError(err.message)
+    }
+  }
+
+  const Delete = async (id) => {
+    try {
+      const res = await fetch('https://jsonplaceholder.typicode.com/todos/${id}',{
+        method: 'DELETE'
+      })
+
+      if (!res/ok) throw new Error('Error al eliminar')
+
+      setTareas(tareas.filter(t => t.userId !== id ))
+    }
+    catch (err) {
+      setError(err.message)
+    }
+  }
+
+  if(loading) return <p>Cargando tareas...</p>
+  if (error) return <p>Error: {error}</p>
+
+  return (
+    <>
+    <div>
+
+      <h1>Lista de Tareas</h1>
+
+      <form onSubmit={agregarTarea}>
+        <input type="text" value = {nuevaTarea} onChange={(e) => setNuevaTarea(e.target.value)} placeholder='nueva tarea' />
+        <button type = {'submit'}> Agregar </button>
+      </form>
+          
+      <ul>
+        {tareas.slice(0,5).map(t => (
+          <li key={t.userId}>
+            {t.title}
+            {t.completed && 'si'}
+            <button onClick={() => delete(t.userId)}>Eliminar</button>
+          </li>
+        ))}
+      </ul>
+    </div> 
+    </>
+  )
+}
+
+export default App

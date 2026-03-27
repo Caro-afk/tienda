@@ -1,0 +1,41 @@
+display: activa modos, 'flex', 'dispaly'
+grid-tempalates-columns: define cuantas columnas y de que tamaño => repeat(2, 1fr) 2 col de igual ancho q 1fr significa 1 fraccion del espacio disponible
+
+
+
+MEDIA QUERIES	(@media) (min-width: 640px) {
+	.gird-products {
+		gird-template-columns: repeat(3,1fr);
+	}
+}
+
+cuando la pantalla sea mayor a 640px cambia a 
+
+
+
+
+
+
+TRANSITION: 	hace que los cambio sean suaves all 0.3s
+TRANSFORM: scale(0.95); achica el boton al presionar
+
+.btn-producto:active      active es cuando el boton esat presionado
+
+
+
+POSITION: fixed fija el boton en la pantalla, no es mueve al hacer scroll
+
+
+rem es una unidad de medida, si no cambias el font-size base es = 16px aprox
+se usa para que todo escale si el usuario cambia de tamano
+
+BOX-SHADOW: 
+
+
+
+BORDER-RADIUS: redondea las esquinas
+
+
+
+justify-content: space-between pone un elemento a la izquierda y otro a la derecha
+align-items: centra verticalmente

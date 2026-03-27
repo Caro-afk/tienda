@@ -1,0 +1,140 @@
+function App() {
+  const [tareas,setTareas] = useState([])
+  const [loading,setloading] = useState(true)
+  const [error,setError] = useState(null)
+
+  useEffect(() => {
+    fetch('https://')
+      .then((res) => {
+        if(!res.ok) throw new Error('Error en la peticion')
+        return res.json()
+      })
+      .then(date => {
+        setTareas(date)
+        setloading(false)
+      })
+      .cath(err => {
+        setError(err.message)
+        setloading(false)
+      })
+  },[])
+/*
+fetch
+then
+catch
+json
+ok
+finally
+er.message
+throw new
+
+PROMESAS:trae los datos peo demora
+.then:cuando termines haz esto
+.json(): convierte de texto a objeto JS
+async/await: lo mismo que .then pero mas legible
+try/cath: atrapa errores si halgo sale mal
+
+en fetch{
+POST vs GET: metodo del fetch
+headers: informacion extra para el server
+body: los datos q enviamos(convertidos a string)
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+---------------------------------------------------------------------------------------------------------------------------------------------------
+useContext - Que hace?
+
+comparte datos(value) por componentes sin pasarla por props
+
+hay tres pasos para esto 1. Crear el conntexto 2.Proveer el contexto 3.Consumir el contexto
+
+1.es una variable normal, su valor puede ser una variable, null, undefined o un objeto; esto crea un contenedor que almacena datos
+const miContexto = React.createContext();
+
+
+
+
+2.esta es una funcion, que se utiliza como etiqueta,
+<miContexto.Provider value={dato}>
+	  ...
+</miContexto.Provider>
+
+3.es lo que entramos en datos, se hace con useContext,
+const dato = useContext(miContexto)
+
+
+**********EL CHILDREN***********
+
+function Tarjeta({children}) 
+{
+	return(
+		<div>
+			{children} <- aqui se reranderiza todo lo que esta dentro
+		<div>
+	);
+}
+
+<Tarjeta>
+	<H1> esto es children </h1>
+	cualquier cosa aqui es children
+</Tarjeta>
+
+
+El tipado que use es React.ReactNode; // acepta cualquier cosa randeerizable
+
+SI NO PONES CHILDREN EN EL RETURN TODO LO QUE ESTA ADENTRO DEL COMPONENTE DESAPARECE
+
+------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

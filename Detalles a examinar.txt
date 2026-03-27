@@ -1,0 +1,2 @@
+el tipado de los objetos producto
+
